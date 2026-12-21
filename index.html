@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Vero • 3D AI Map</title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #050a14; overflow: hidden; color: #fff; }
+    #map { width: 100%; height: 100%; }
+
+    .user-pulse {
+      width: 20px; height: 20px;
+      background: #00f0ff;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 18px #00f0ff, 0 0 36px #0088ff;
+    }
+    .vero-pin {
+      width: 18px; height: 18px;
+      background: #10b981;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 14px #10b981;
+      cursor: pointer;
+    }
+
+    /* Top HUD */
+    .top-hud {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 10;
+      pointer-events: none;
+    }
+    .brand-row {
+      pointer-events: auto;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(10, 18, 34, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 16px; padding: 12px 16px;
+      backdrop-filter: blur(10px);
+    }
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 3px; }
+    .brand-sub { color: #00f0ff; font-size: 11px; font-weight: 700; margin-top: 2px; }
+    .status-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981; border-radius: 20px;
+      padding: 5px 10px; font-size: 11px; font-weight: 700; color: #10b981;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+    .add-banner {
+      display: none; margin-top: 10px;
+      background: rgba(0, 240, 255, 0.95); color: #050a14;
+      padding: 10px; border-radius: 12px; text-align: center;
+      font-weight: 700; font-size: 13px;
+    }
+
+    /* Bottom Bar */
+    .bottom-bar {
+      position: fixed; bottom: 22px; left: 14px; right: 14px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .action-btn {
+      background: rgba(10, 18, 34, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: #fff; padding: 14px 16px; border-radius: 16px;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .action-btn.active { background: #ef4444; border-color: #ef4444; }
+    .iris-orb {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: #00f0ff; color: #050a14;
+      border: 3px solid #fff; font-weight: 900; font-size: 15px;
+      letter-spacing: 1.5px; cursor: pointer;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.85);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 30;
+      background: rgba(0, 0, 0, 0.78);
+      justify-content: center; align-items: center; padding: 18px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 420px;
+      background: #0b1324; border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 20px; padding: 20px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-title { font-size: 18px; font-weight: 800; margin: 0; }
+    .coords-text { color: #00f0ff; font-size: 11px; margin: 4px 0 12px; }
+    label { display: block; color: #94a3b8; font-size: 12px; font-weight: 600; margin: 10px 0 6px; }
+    input, textarea {
+      width: 100%; background: #131f38; color: #fff;
+      border: 1px solid #1e293b; border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    .cat-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; }
+    .cat-chip {
+      white-space: nowrap; background: #131f38; color: #cbd5e1;
+      border: 1px solid #1e293b; border-radius: 20px;
+      padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .cat-chip.active { background: #00f0ff; color: #050a14; border-color: #00f0ff; font-weight: 800; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .cancel-btn { background: transparent; border: none; color: #94a3b8; font-weight: 700; padding: 12px 16px; cursor: pointer; }
+    .save-btn { background: #00f0ff; color: #050a14; border: none; border-radius: 12px; font-weight: 800; padding: 12px 20px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div class="top-hud">
+    <div class="brand-row">
+      <div>
+        <div class="brand-title">VERO</div>
+        <div class="brand-sub" id="spotsCount">3D NAV • 2 SPOTS SAVED</div>
+      </div>
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        <span id="gpsStatus">SEARCHING GPS</span>
+      </div>
+    </div>
+    <div class="add-banner" id="addBanner">Tap anywhere on the 3D map to drop a new Vero Spot</div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="action-btn" id="addModeBtn">+ Add Place</button>
+    <button class="iris-orb" id="irisBtn">IRIS</button>
+    <button class="action-btn" id="gpsBtn">⌖ My GPS</button>
+  </div>
+
+  <!-- Add Place Modal -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal-card">
+      <h3 class="modal-title">Add New Vero Spot</h3>
+      <div class="coords-text" id="coordsDisplay"></div>
+
+      <label>Place Name *</label>
+      <input type="text" id="placeName" placeholder="e.g., Mama Peace Waakye or Blue Gate House" />
+
+      <label>Category</label>
+      <div class="cat-row" id="catRow"></div>
+
+      <label>Landmark Details (Help people not get lost)</label>
+      <textarea id="landmarkNotes" rows="3" placeholder="e.g., Opposite yellow filling station, 2nd gate left"></textarea>
+
+      <label>Phone / Contact (Optional)</label>
+      <input type="tel" id="placePhone" placeholder="024 XXX XXXX" />
+
+      <div class="modal-actions">
+        <button class="cancel-btn" id="cancelAddBtn">Cancel</button>
+        <button class="save-btn" id="saveSpotBtn">Save to Vero</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Spot Modal -->
+  <div class="modal-overlay" id="viewModal">
+    <div class="modal-card">
+      <h3 class="modal-title" id="viewTitle" style="color:#10b981;"></h3>
+      <div class="coords-text" id="viewCat"></div>
+      <p id="viewNotes" style="color:#e2e8f0;font-size:14px;line-height:1.5;"></p>
+      <p id="viewPhone" style="color:#00f0ff;font-size:14px;font-weight:700;"></p>
+      <div class="modal-actions">
+        <button class="save-btn" id="closeViewBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Iris Modal -->
+  <div class="modal-overlay" id="irisModal">
+    <div class="modal-card">
+      <h3 class="modal-title" style="color:#00f0ff;">Hello, I’m Iris</h3>
+      <p style="color:#e2e8f0;font-size:14px;line-height:1.6;">
+        Vero’s 3D map and local spot saving are live!<br><br>
+        <strong>Phase 2 (Next):</strong> Connect live location sharing so friends in Kasoa &amp; Winneba can track each other.<br><br>
+        <strong>Phase 3:</strong> Connect your live camera &amp; microphone so I can guide you step-by-step.
+      </p>
+      <div class="modal-actions">
+        <button class="save-btn" id="closeIrisBtn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_COORDS = { lng: -0.4244, lat: 5.5345 }; // Kasoa
+    const CATEGORIES = ['Shop / Business', 'House / Compound', 'Junction / Stop', 'Landmark'];
+    const STORAGE_KEY = 'vero_spots_v1';
+
+    const DEFAULT_SPOTS = [
+      { id: '1', name: 'Kasoa Tollbooth Junction', category: 'Junction / Stop', notes: 'Main highway meeting point toward Winneba.', phone: '', lat: 5.5345, lng: -0.4244 },
+      { id: '2', name: 'Winneba Junction', category: 'Junction / Stop', notes: 'Turnoff into Winneba town / UEW campus.', phone: '', lat: 5.3788, lng: -0.6258 }
+    ];
+
+    let spots = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_SPOTS;
+    let userLocation = { ...DEFAULT_COORDS };
+    let addMode = false;
+    let selectedCoords = null;
+    let selectedCategory = CATEGORIES[0];
+    let hasFlownToUser = false;
+
+    function updateCount() {
+      document.getElementById('spotsCount').textContent = `3D NAV • ${spots.length} SPOTS SAVED`;
+    }
+    updateCount();
+
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://tiles.openfreemap.org/styles/dark',
+      center: [DEFAULT_COORDS.lng, DEFAULT_COORDS.lat],
+      zoom: 15.2,
+      pitch: 58,
+      bearing: -15,
+      antialias: true
+    });
+
+    const userEl = document.createElement('div');
+    userEl.className = 'user-pulse';
+    const userMarker = new maplibregl.Marker({ element: userEl })
+      .setLngLat([DEFAULT_COORDS.lng, DEFAULT_COORDS.lat])
+      .addTo(map);
+
+    function renderMarker(spot) {
+      const el = document.createElement('div');
+      el.className = 'vero-pin';
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('viewTitle').textContent = spot.name;
+        document.getElementById('viewCat').textContent = spot.category;
+        document.getElementById('viewNotes').textContent = 'Landmark: ' + spot.notes;
+        document.getElementById('viewPhone').textContent = spot.phone ? 'Contact: ' + spot.phone : '';
+        document.getElementById('viewModal').classList.add('open');
+      });
+      new maplibregl.Marker({ element: el }).setLngLat([spot.lng, spot.lat]).addTo(map);
+    }
+
+    map.on('load', () => {
+      map.addSource('openfreemap-3d', { type: 'vector', url: 'https://tiles.openfreemap.org/planet' });
+      map.addLayer({
+        id: '3d-tech-buildings',
+        source: 'openfreemap-3d',
+        'source-layer': 'building',
+        type: 'fill-extrusion',
+        minzoom: 13.5,
+        paint: {
+          'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 10], 0, '#0c1c36', 25, '#123866', 60, '#00aaff'],
+          'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 10],
+          'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+          'fill-extrusion-opacity': 0.85
+        }
+      });
+      spots.forEach(renderMarker);
+    });
+
+    // Real Phone GPS
+    if ('geolocation' in navigator) {
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          userMarker.setLngLat([userLocation.lng, userLocation.lat]);
+          document.getElementById('gpsStatus').textContent = 'GPS LIVE';
+          if (!hasFlownToUser) {
+            hasFlownToUser = true;
+            map.flyTo({ center: [userLocation.lng, userLocation.lat], zoom: 16.2, pitch: 58, speed: 1.4 });
+          }
+        },
+        () => { document.getElementById('gpsStatus').textContent = 'KASOA VIEW'; },
+        { enableHighAccuracy: true, maximumAge: 5000 }
+      );
+    }
+
+    // UI Controls
+    const addModeBtn = document.getElementById('addModeBtn');
+    const addBanner = document.getElementById('addBanner');
+    addModeBtn.onclick = () => {
+      addMode = !addMode;
+      addModeBtn.textContent = addMode ? '✕ Cancel' : '+ Add Place';
+      addModeBtn.classList.toggle('active', addMode);
+      addBanner.style.display = addMode ? 'block' : 'none';
+    };
+
+    document.getElementById('gpsBtn').onclick = () => {
+      map.flyTo({ center: [userLocation.lng, userLocation.lat], zoom: 16.5, pitch: 60, bearing: 0, speed: 1.5 });
+    };
+
+    // Category Chips
+    const catRow = document.getElementById('catRow');
+    function renderCategories() {
+      catRow.innerHTML = '';
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-chip' + (selectedCategory === cat ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = () => { selectedCategory = cat; renderCategories(); };
+        catRow.appendChild(btn);
+      });
+    }
+    renderCategories();
+
+    map.on('click', (e) => {
+      if (!addMode) return;
+      selectedCoords = { lat: e.lngLat.lat, lng: e.lngLat.lng };
+      document.getElementById('coordsDisplay').textContent = `${selectedCoords.lat.toFixed(5)}, ${selectedCoords.lng.toFixed(5)}`;
+      document.getElementById('addModal').classList.add('open');
+    });
+
+    document.getElementById('cancelAddBtn').onclick = () => {
+      document.getElementById('addModal').classList.remove('open');
+    };
+
+    document.getElementById('saveSpotBtn').onclick = () => {
+      const name = document.getElementById('placeName').value.trim();
+      if (!name) { alert('Please enter a place name.'); return; }
+      const newSpot = {
+        id: Date.now().toString(),
+        name,
+        category: selectedCategory,
+        notes: document.getElementById('landmarkNotes').value.trim() || 'No landmark notes added yet.',
+        phone: document.getElementById('placePhone').value.trim(),
+        lat: selectedCoords.lat,
+        lng: selectedCoords.lng
+      };
+      spots.push(newSpot);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(spots));
+      renderMarker(newSpot);
+      updateCount();
+
+      document.getElementById('placeName').value = '';
+      document.getElementById('landmarkNotes').value = '';
+      document.getElementById('placePhone').value = '';
+      document.getElementById('addModal').classList.remove('open');
+      addMode = false;
+      addModeBtn.textContent = '+ Add Place';
+      addModeBtn.classList.remove('active');
+      addBanner.style.display = 'none';
+    };
+
+    document.getElementById('closeViewBtn').onclick = () => document.getElementById('viewModal').classList.remove('open');
+    document.getElementById('irisBtn').onclick = () => document.getElementById('irisModal').classList.add('open');
+    document.getElementById('closeIrisBtn').onclick = () => document.getElementById('irisModal').classList.remove('open');
+  </script>
+</body>
+</html>
