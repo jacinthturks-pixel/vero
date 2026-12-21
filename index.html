@@ -3,15 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
- <link rel="manifest" href="manifest.json" />
-<link rel="icon" type="image/svg+xml" href="icon.svg" />
   <meta name="theme-color" content="#050a14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Vero • 3D AI Map</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js">if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
-}</script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #050a14; overflow: hidden; color: #fff; }
@@ -33,7 +31,6 @@
       cursor: pointer;
     }
 
-    /* Top HUD */
     .top-hud {
       position: fixed; top: 14px; left: 14px; right: 14px; z-index: 10;
       pointer-events: none;
@@ -41,8 +38,8 @@
     .brand-row {
       pointer-events: auto;
       display: flex; justify-content: space-between; align-items: center;
-      background: rgba(10, 18, 34, 0.9);
-      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: rgba(10, 18, 34, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.45);
       border-radius: 16px; padding: 12px 16px;
       backdrop-filter: blur(10px);
     }
@@ -50,7 +47,7 @@
     .brand-sub { color: #00f0ff; font-size: 11px; font-weight: 700; margin-top: 2px; }
     .status-pill {
       display: flex; align-items: center; gap: 6px;
-      background: rgba(16, 185, 129, 0.15);
+      background: rgba(16, 185, 129, 0.18);
       border: 1px solid #10b981; border-radius: 20px;
       padding: 5px 10px; font-size: 11px; font-weight: 700; color: #10b981;
     }
@@ -62,14 +59,13 @@
       font-weight: 700; font-size: 13px;
     }
 
-    /* Bottom Bar */
     .bottom-bar {
       position: fixed; bottom: 22px; left: 14px; right: 14px; z-index: 10;
       display: flex; justify-content: space-between; align-items: center;
     }
     .action-btn {
       background: rgba(10, 18, 34, 0.92);
-      border: 1px solid rgba(0, 240, 255, 0.45);
+      border: 1px solid rgba(0, 240, 255, 0.55);
       color: #fff; padding: 14px 16px; border-radius: 16px;
       font-weight: 700; font-size: 13px; cursor: pointer;
     }
@@ -82,7 +78,6 @@
       box-shadow: 0 0 22px rgba(0, 240, 255, 0.85);
     }
 
-    /* Modals */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 30;
       background: rgba(0, 0, 0, 0.78);
@@ -91,7 +86,7 @@
     .modal-overlay.open { display: flex; }
     .modal-card {
       width: 100%; max-width: 420px;
-      background: #0b1324; border: 1px solid rgba(0, 240, 255, 0.4);
+      background: #0b1324; border: 1px solid rgba(0, 240, 255, 0.45);
       border-radius: 20px; padding: 20px;
       max-height: 90vh; overflow-y: auto;
     }
@@ -138,7 +133,6 @@
     <button class="action-btn" id="gpsBtn">⌖ My GPS</button>
   </div>
 
-  <!-- Add Place Modal -->
   <div class="modal-overlay" id="addModal">
     <div class="modal-card">
       <h3 class="modal-title">Add New Vero Spot</h3>
@@ -163,7 +157,6 @@
     </div>
   </div>
 
-  <!-- View Spot Modal -->
   <div class="modal-overlay" id="viewModal">
     <div class="modal-card">
       <h3 class="modal-title" id="viewTitle" style="color:#10b981;"></h3>
@@ -176,7 +169,6 @@
     </div>
   </div>
 
-  <!-- Iris Modal -->
   <div class="modal-overlay" id="irisModal">
     <div class="modal-card">
       <h3 class="modal-title" style="color:#00f0ff;">Hello, I’m Iris</h3>
@@ -192,7 +184,7 @@
   </div>
 
   <script>
-    const DEFAULT_COORDS = { lng: -0.4244, lat: 5.5345 }; // Kasoa
+    const DEFAULT_COORDS = { lng: -0.4244, lat: 5.5345 };
     const CATEGORIES = ['Shop / Business', 'House / Compound', 'Junction / Stop', 'Landmark'];
     const STORAGE_KEY = 'vero_spots_v1';
 
@@ -244,6 +236,23 @@
     }
 
     map.on('load', () => {
+      // Brighten roads into a glowing sci-fi blue grid
+      map.getStyle().layers.forEach((layer) => {
+        if (
+          layer.type === 'line' &&
+          !layer.id.includes('casing') &&
+          (layer.id.includes('highway') || layer.id.includes('road'))
+        ) {
+          try {
+            const isMajor =
+              layer.id.includes('motorway') ||
+              layer.id.includes('trunk') ||
+              layer.id.includes('primary');
+            map.setPaintProperty(layer.id, 'line-color', isMajor ? '#00b4d8' : '#254e7a');
+          } catch (e) {}
+        }
+      });
+
       map.addSource('openfreemap-3d', { type: 'vector', url: 'https://tiles.openfreemap.org/planet' });
       map.addLayer({
         id: '3d-tech-buildings',
@@ -252,16 +261,15 @@
         type: 'fill-extrusion',
         minzoom: 13.5,
         paint: {
-          'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 10], 0, '#0c1c36', 25, '#123866', 60, '#00aaff'],
+          'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 10], 0, '#0f2847', 25, '#194d88', 60, '#00c8ff'],
           'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 10],
           'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-          'fill-extrusion-opacity': 0.85
+          'fill-extrusion-opacity': 0.9
         }
       });
       spots.forEach(renderMarker);
     });
 
-    // Real Phone GPS
     if ('geolocation' in navigator) {
       navigator.geolocation.watchPosition(
         (pos) => {
@@ -278,7 +286,6 @@
       );
     }
 
-    // UI Controls
     const addModeBtn = document.getElementById('addModeBtn');
     const addBanner = document.getElementById('addBanner');
     addModeBtn.onclick = () => {
@@ -292,7 +299,6 @@
       map.flyTo({ center: [userLocation.lng, userLocation.lat], zoom: 16.5, pitch: 60, bearing: 0, speed: 1.5 });
     };
 
-    // Category Chips
     const catRow = document.getElementById('catRow');
     function renderCategories() {
       catRow.innerHTML = '';
@@ -347,6 +353,10 @@
     document.getElementById('closeViewBtn').onclick = () => document.getElementById('viewModal').classList.remove('open');
     document.getElementById('irisBtn').onclick = () => document.getElementById('irisModal').classList.add('open');
     document.getElementById('closeIrisBtn').onclick = () => document.getElementById('irisModal').classList.remove('open');
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
   </script>
 </body>
 </html>
