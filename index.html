@@ -33,56 +33,41 @@
     }
 
     /* Top HUD & Search */
-    .top-hud {
-      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 15;
-      pointer-events: none;
-    }
+    .top-hud { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 15; pointer-events: none; }
     .brand-row {
-      pointer-events: auto;
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(10, 18, 34, 0.92);
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      border-radius: 16px; padding: 10px 14px;
-      backdrop-filter: blur(10px);
+      pointer-events: auto; display: flex; justify-content: space-between; align-items: center;
+      background: rgba(10, 18, 34, 0.92); border: 1px solid rgba(0, 240, 255, 0.45);
+      border-radius: 16px; padding: 10px 14px; backdrop-filter: blur(10px);
     }
     .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 3px; }
     .brand-sub { color: #00f0ff; font-size: 10px; font-weight: 700; margin-top: 2px; }
     .status-pill {
       display: flex; align-items: center; gap: 6px;
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid #10b981; border-radius: 20px;
-      padding: 4px 10px; font-size: 10px; font-weight: 700; color: #10b981;
+      background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981;
+      border-radius: 20px; padding: 4px 10px; font-size: 10px; font-weight: 700; color: #10b981;
     }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
 
-    .search-box {
-      pointer-events: auto; margin-top: 8px;
-      display: flex; gap: 6px;
-    }
+    .search-box { pointer-events: auto; margin-top: 8px; display: flex; gap: 6px; }
     .search-input {
-      flex: 1; background: rgba(10, 18, 34, 0.92);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      color: #fff; border-radius: 12px; padding: 10px 12px;
-      font-size: 13px; outline: none;
+      flex: 1; background: rgba(10, 18, 34, 0.92); border: 1px solid rgba(0, 240, 255, 0.35);
+      color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 13px; outline: none;
     }
     .search-btn {
-      background: #00f0ff; color: #050a14; border: none;
-      border-radius: 12px; padding: 0 14px; font-weight: 800; font-size: 12px; cursor: pointer;
+      background: #00f0ff; color: #050a14; border: none; border-radius: 12px;
+      padding: 0 14px; font-weight: 800; font-size: 12px; cursor: pointer;
     }
     .search-results {
-      pointer-events: auto; margin-top: 6px;
-      background: rgba(11, 19, 36, 0.97);
-      border: 1px solid rgba(0, 240, 255, 0.4);
-      border-radius: 12px; max-height: 200px; overflow-y: auto; display: none;
+      pointer-events: auto; margin-top: 6px; background: rgba(11, 19, 36, 0.97);
+      border: 1px solid rgba(0, 240, 255, 0.4); border-radius: 12px;
+      max-height: 200px; overflow-y: auto; display: none;
     }
-    .search-item {
-      padding: 10px 12px; border-bottom: 1px solid #1e293b; cursor: pointer; font-size: 13px;
-    }
+    .search-item { padding: 10px 12px; border-bottom: 1px solid #1e293b; cursor: pointer; font-size: 13px; }
     .search-item small { display: block; color: #00f0ff; font-size: 10px; margin-top: 2px; }
 
     .banner {
-      pointer-events: auto; display: none; margin-top: 8px;
-      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700;
+      pointer-events: auto; display: none; margin-top: 8px; border-radius: 12px;
+      padding: 10px 12px; font-size: 12px; font-weight: 700;
       align-items: center; justify-content: space-between; gap: 8px;
     }
     .add-banner { background: rgba(0, 240, 255, 0.95); color: #050a14; justify-content: center; }
@@ -99,45 +84,41 @@
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
     .action-btn {
-      flex: 1; background: rgba(10, 18, 34, 0.94);
-      border: 1px solid rgba(0, 240, 255, 0.5);
-      color: #fff; padding: 12px 6px; border-radius: 14px;
-      font-weight: 700; font-size: 11px; cursor: pointer; text-align: center; white-space: nowrap;
+      flex: 1; background: rgba(10, 18, 34, 0.94); border: 1px solid rgba(0, 240, 255, 0.5);
+      color: #fff; padding: 12px 6px; border-radius: 14px; font-weight: 700;
+      font-size: 11px; cursor: pointer; text-align: center; white-space: nowrap;
     }
     .action-btn.active { background: #ef4444; border-color: #ef4444; }
     .action-btn.sharing { background: #ec4899; border-color: #ec4899; }
     .iris-orb {
-      width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%;
+      width: 66px; height: 66px; flex-shrink: 0; border-radius: 50%;
       background: #00f0ff; color: #050a14; border: 3px solid #fff;
       font-weight: 900; font-size: 14px; letter-spacing: 1px; cursor: pointer;
-      box-shadow: 0 0 22px rgba(0, 240, 255, 0.85);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.9);
     }
 
     /* Modals */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 30;
-      background: rgba(0, 0, 0, 0.78);
-      justify-content: center; align-items: center; padding: 16px;
+      background: rgba(0, 0, 0, 0.8); justify-content: center; align-items: center; padding: 16px;
     }
     .modal-overlay.open { display: flex; }
     .modal-card {
-      width: 100%; max-width: 420px;
-      background: #0b1324; border: 1px solid rgba(0, 240, 255, 0.45);
-      border-radius: 20px; padding: 20px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 420px; background: #0b1324;
+      border: 1px solid rgba(0, 240, 255, 0.45); border-radius: 20px;
+      padding: 20px; max-height: 90vh; overflow-y: auto;
     }
     .modal-title { font-size: 18px; font-weight: 800; margin: 0; }
     .coords-text { color: #00f0ff; font-size: 11px; margin: 4px 0 12px; }
     label { display: block; color: #94a3b8; font-size: 12px; font-weight: 600; margin: 10px 0 6px; }
     input.field, textarea.field {
-      width: 100%; background: #131f38; color: #fff;
-      border: 1px solid #1e293b; border-radius: 10px;
-      padding: 10px 12px; font-size: 14px; outline: none;
+      width: 100%; background: #131f38; color: #fff; border: 1px solid #1e293b;
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
     }
     .cat-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; }
     .cat-chip {
-      white-space: nowrap; background: #131f38; color: #cbd5e1;
-      border: 1px solid #1e293b; border-radius: 20px;
-      padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; background: #131f38; color: #cbd5e1; border: 1px solid #1e293b;
+      border-radius: 20px; padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .cat-chip.active { background: #00f0ff; color: #050a14; border-color: #00f0ff; font-weight: 800; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
@@ -145,6 +126,44 @@
     .save-btn { background: #00f0ff; color: #050a14; border: none; border-radius: 12px; font-weight: 800; padding: 11px 18px; cursor: pointer; }
     .wa-btn { background: #22c55e; color: #052e16; border: none; border-radius: 12px; font-weight: 800; padding: 12px 16px; cursor: pointer; width: 100%; margin-top: 10px; font-size: 14px; }
     .danger-btn { background: #ef4444; color: #fff; border: none; border-radius: 12px; font-weight: 800; padding: 11px 16px; cursor: pointer; }
+
+    /* IRIS LIVE OVERLAY */
+    .iris-live-screen {
+      display: none; position: fixed; inset: 0; z-index: 40;
+      background: #000; flex-direction: column; justify-content: space-between;
+    }
+    .iris-live-screen.open { display: flex; }
+    #irisVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .iris-hud-top {
+      position: relative; z-index: 2; padding: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(to bottom, rgba(5,10,20,0.9), transparent);
+    }
+    .iris-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(10, 18, 34, 0.85); border: 1px solid #00f0ff;
+      border-radius: 20px; padding: 6px 12px; font-size: 12px; font-weight: 800; color: #00f0ff;
+    }
+    .iris-hud-bottom {
+      position: relative; z-index: 2; padding: 14px;
+      background: linear-gradient(to top, rgba(5,10,20,0.96) 65%, transparent);
+    }
+    .iris-speech-box {
+      background: rgba(11, 19, 36, 0.9); border: 1px solid rgba(0, 240, 255, 0.5);
+      border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+      font-size: 14px; line-height: 1.5; color: #f8fafc; max-height: 150px; overflow-y: auto;
+    }
+    .iris-controls { display: flex; gap: 8px; margin-bottom: 8px; }
+    .iris-btn {
+      flex: 1; border: none; border-radius: 14px; padding: 13px 10px;
+      font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .iris-btn-mic { background: #00f0ff; color: #050a14; }
+    .iris-btn-mic.listening { background: #ec4899; color: #fff; }
+    .iris-btn-scan { background: rgba(16, 185, 129, 0.92); color: #052e16; }
+    .iris-btn-auto { background: rgba(19, 31, 56, 0.92); color: #cbd5e1; border: 1px solid #334155; }
+    .iris-btn-auto.on { background: #f59e0b; color: #050a14; border-color: #f59e0b; }
+    .iris-text-row { display: flex; gap: 6px; }
   </style>
 </head>
 <body>
@@ -154,7 +173,7 @@
     <div class="brand-row">
       <div>
         <div class="brand-title">VERO</div>
-        <div class="brand-sub" id="spotsCount">CLOUD SYNC • LOADING...</div>
+        <div class="brand-sub" id="spotsCount">CLOUD 3D • LOADING...</div>
       </div>
       <div class="status-pill">
         <div class="status-dot"></div>
@@ -194,6 +213,12 @@
     <div class="modal-card">
       <h3 class="modal-title">Add Community Vero Spot</h3>
       <div class="coords-text" id="coordsDisplay"></div>
+
+      <label style="background:rgba(0,240,255,0.12);border:1px dashed #00f0ff;border-radius:12px;padding:10px;text-align:center;color:#00f0ff;cursor:pointer;margin-bottom:10px;">
+        📷 Snap Photo — Let Iris Auto-Fill Details
+        <input type="file" id="aiSpotPhoto" accept="image/*" capture="environment" style="display:none;" />
+      </label>
+
       <label>Place Name *</label>
       <input type="text" class="field" id="placeName" placeholder="e.g., Mama Peace Waakye or Blue Gate House" />
       <label>Category</label>
@@ -230,7 +255,6 @@
       <p style="color:#94a3b8;font-size:13px;line-height:1.5;margin-top:6px;">
         Send a live link to someone in Winneba, Kasoa, or anywhere so they can watch you move on the 3D map.
       </p>
-
       <div id="shareSetup">
         <label>Your Name *</label>
         <input type="text" class="field" id="senderNameInput" placeholder="e.g., Kwame" />
@@ -239,7 +263,6 @@
           <button class="save-btn" id="startShareBtn" style="background:#ec4899;color:#fff;">Start Live Share</button>
         </div>
       </div>
-
       <div id="shareActiveBox" style="display:none;">
         <div style="background:#131f38;border:1px solid #ec4899;border-radius:12px;padding:12px;margin-top:10px;word-break:break-all;">
           <div style="color:#ec4899;font-size:11px;font-weight:800;">LIVE LINK ACTIVE</div>
@@ -255,19 +278,28 @@
     </div>
   </div>
 
-  <!-- Iris Modal -->
-  <div class="modal-overlay" id="irisModal">
-    <div class="modal-card">
-      <h3 class="modal-title" style="color:#00f0ff;">Hello, I’m Iris</h3>
-      <p style="color:#e2e8f0;font-size:14px;line-height:1.6;">
-        <strong>Phase 2 is LIVE!</strong><br>
-        • Cloud Spots sync across all Vero users.<br>
-        • Share Live lets friends track you from Kasoa to Winneba.<br>
-        • Search &amp; 3D Routes are ready.<br><br>
-        <strong>Phase 3 (Next):</strong> Connect your live camera &amp; voice so I can see the street and talk you through turns!
-      </p>
-      <div class="modal-actions">
-        <button class="save-btn" id="closeIrisBtn">Got it</button>
+  <!-- IRIS LIVE CAMERA + VOICE SCREEN -->
+  <div class="iris-live-screen" id="irisLiveScreen">
+    <video id="irisVideo" autoplay playsinline muted></video>
+    <div class="iris-hud-top">
+      <div class="iris-badge">
+        <span style="width:8px;height:8px;border-radius:50%;background:#00f0ff;display:inline-block;"></span>
+        IRIS VISION • LIVE
+      </div>
+      <button class="danger-btn" id="closeIrisLiveBtn" style="padding:8px 14px;">✕ Exit</button>
+    </div>
+    <div class="iris-hud-bottom">
+      <div class="iris-speech-box" id="irisReplyBox">
+        Point your camera at the street, junction, or signpost. Tap <strong>Ask Iris</strong> to talk, or tap <strong>Look Now</strong> so I can guide you!
+      </div>
+      <div class="iris-controls">
+        <button class="iris-btn iris-btn-mic" id="irisMicBtn">🎙️ Ask Iris</button>
+        <button class="iris-btn iris-btn-scan" id="irisLookBtn">👁️ Look Now</button>
+        <button class="iris-btn iris-btn-auto" id="irisAutoBtn">Auto: OFF</button>
+      </div>
+      <div class="iris-text-row">
+        <input type="text" class="search-input" id="irisTextInput" placeholder="Or type a question to Iris..." />
+        <button class="search-btn" id="irisTextSendBtn">Send</button>
       </div>
     </div>
   </div>
@@ -291,14 +323,13 @@
     let selectedCoords = null;
     let selectedCategory = CATEGORIES[0];
     let currentViewedSpot = null;
+    let activeDestinationLabel = '';
     let hasFlownToUser = false;
 
-    // Live Share state
     let activeShareCode = null;
     let activeSenderName = localStorage.getItem('vero_sender_name') || '';
     document.getElementById('senderNameInput').value = activeSenderName;
 
-    // Friend Tracking state
     let friendMarker = null;
     let trackedFriend = null;
     let trackPollTimer = null;
@@ -355,12 +386,7 @@
 
     async function loadCloudSpots() {
       const { data, error } = await db.from('vero_spots').select('*').order('created_at', { ascending: false }).limit(300);
-      if (error) {
-        console.log('Supabase spots read:', error.message);
-        FALLBACK_SPOTS.forEach(renderMarker);
-        return;
-      }
-      if (!data || data.length === 0) {
+      if (error || !data || data.length === 0) {
         FALLBACK_SPOTS.forEach(renderMarker);
       } else {
         data.forEach(renderMarker);
@@ -392,32 +418,22 @@
         }
       });
 
-      // Route Layer
       map.addSource('vero-route', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addLayer({
-        id: 'vero-route-glow', type: 'line', source: 'vero-route',
-        paint: { 'line-color': '#00f0ff', 'line-width': 10, 'line-opacity': 0.35, 'line-blur': 4 }
-      });
-      map.addLayer({
-        id: 'vero-route-core', type: 'line', source: 'vero-route',
-        paint: { 'line-color': '#ffffff', 'line-width': 4, 'line-opacity': 0.95 }
-      });
+      map.addLayer({ id: 'vero-route-glow', type: 'line', source: 'vero-route', paint: { 'line-color': '#00f0ff', 'line-width': 10, 'line-opacity': 0.35, 'line-blur': 4 } });
+      map.addLayer({ id: 'vero-route-core', type: 'line', source: 'vero-route', paint: { 'line-color': '#ffffff', 'line-width': 4, 'line-opacity': 0.95 } });
 
       loadCloudSpots();
 
-      // Realtime new spots
       db.channel('vero-spots-live')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'vero_spots' }, (payload) => {
           renderMarker(payload.new);
         })
         .subscribe();
 
-      // Check URL for ?track=CODE
       const trackCode = new URLSearchParams(location.search).get('track');
       if (trackCode) startTrackingFriend(trackCode.trim().toUpperCase());
     });
 
-    // GPS Watch
     async function pushLiveLocation() {
       if (!activeShareCode) return;
       await db.from('live_shares').upsert({
@@ -447,9 +463,9 @@
       );
     }
 
-    // Routing (OSRM with clean fallback)
     async function drawRouteTo(destLat, destLng, label) {
       if (!map.getSource('vero-route')) return;
+      activeDestinationLabel = label;
       const url = `https://router.project-osrm.org/route/v1/driving/${userLocation.lng},${userLocation.lat};${destLng},${destLat}?overview=full&geometries=geojson`;
       let feature;
       let summaryText = '';
@@ -460,18 +476,13 @@
         if (json.routes && json.routes[0]) {
           const r = json.routes[0];
           feature = { type: 'Feature', geometry: r.geometry };
-          const km = (r.distance / 1000).toFixed(1);
-          const mins = Math.max(1, Math.round(r.duration / 60));
-          summaryText = `${label} • ${km} km (~${mins} min)`;
+          summaryText = `${label} • ${(r.distance / 1000).toFixed(1)} km (~${Math.max(1, Math.round(r.duration / 60))} min)`;
         }
       } catch (e) {}
 
       if (!feature) {
         const km = haversineKm(userLocation.lat, userLocation.lng, destLat, destLng).toFixed(1);
-        feature = {
-          type: 'Feature',
-          geometry: { type: 'LineString', coordinates: [[userLocation.lng, userLocation.lat], [destLng, destLat]] }
-        };
+        feature = { type: 'Feature', geometry: { type: 'LineString', coordinates: [[userLocation.lng, userLocation.lat], [destLng, destLat]] } };
         summaryText = `${label} • ${km} km straight line`;
       }
 
@@ -482,13 +493,11 @@
     }
 
     document.getElementById('clearRouteBtn').onclick = () => {
-      if (map.getSource('vero-route')) {
-        map.getSource('vero-route').setData({ type: 'FeatureCollection', features: [] });
-      }
+      activeDestinationLabel = '';
+      if (map.getSource('vero-route')) map.getSource('vero-route').setData({ type: 'FeatureCollection', features: [] });
       document.getElementById('routeBanner').style.display = 'none';
     };
 
-    // Friend Tracking (?track=CODE)
     function updateTrackBanner() {
       if (!trackedFriend) return;
       const km = haversineKm(userLocation.lat, userLocation.lng, trackedFriend.lat, trackedFriend.lng);
@@ -512,18 +521,13 @@
 
     async function startTrackingFriend(code) {
       const { data, error } = await db.from('live_shares').select('*').eq('share_code', code).single();
-      if (error || !data) {
-        alert(`Live share "${code}" not found or has ended.`);
-        return;
-      }
+      if (error || !data) { alert(`Live share "${code}" not found or has ended.`); return; }
       updateFriendOnMap(data, true);
-
       db.channel(`track-${code}`)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'live_shares', filter: `share_code=eq.${code}` }, (payload) => {
           if (payload.new) updateFriendOnMap(payload.new, false);
         })
         .subscribe();
-
       trackPollTimer = setInterval(async () => {
         const { data: latest } = await db.from('live_shares').select('*').eq('share_code', code).single();
         if (latest) updateFriendOnMap(latest, false);
@@ -541,7 +545,7 @@
       history.replaceState({}, '', location.pathname);
     };
 
-    // Share Live Modal Controls
+    // Share Live
     const shareBtn = document.getElementById('shareBtn');
     const shareModal = document.getElementById('shareModal');
     shareBtn.onclick = () => shareModal.classList.add('open');
@@ -556,18 +560,10 @@
       activeShareCode = 'VR' + Math.floor(1000 + Math.random() * 9000);
 
       const { error } = await db.from('live_shares').upsert({
-        share_code: activeShareCode,
-        sender_name: activeSenderName,
-        lat: userLocation.lat,
-        lng: userLocation.lng,
-        updated_at: new Date().toISOString()
+        share_code: activeShareCode, sender_name: activeSenderName,
+        lat: userLocation.lat, lng: userLocation.lng, updated_at: new Date().toISOString()
       });
-
-      if (error) {
-        alert('Error starting live share: ' + error.message + '\n\nMake sure you ran the SQL script in Supabase!');
-        activeShareCode = null;
-        return;
-      }
+      if (error) { alert('Error: ' + error.message); activeShareCode = null; return; }
 
       const shareUrl = `${location.origin}${location.pathname}?track=${activeShareCode}`;
       document.getElementById('shareLinkText').textContent = shareUrl;
@@ -579,20 +575,12 @@
 
     document.getElementById('waShareBtn').onclick = () => {
       const url = document.getElementById('shareLinkText').textContent;
-      const msg = `Track my live location on Vero 3D Map (${activeSenderName}): ${url}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      window.open(`https://wa.me/?text=${encodeURIComponent(`Track my live location on Vero 3D Map (${activeSenderName}): ${url}`)}`, '_blank');
     };
-
     document.getElementById('copyLinkBtn').onclick = async () => {
       const url = document.getElementById('shareLinkText').textContent;
-      try {
-        await navigator.clipboard.writeText(url);
-        alert('Live link copied! Paste it in WhatsApp or SMS.');
-      } catch (e) {
-        prompt('Copy this link:', url);
-      }
+      try { await navigator.clipboard.writeText(url); alert('Copied!'); } catch (e) { prompt('Copy link:', url); }
     };
-
     document.getElementById('stopShareBtn').onclick = () => {
       activeShareCode = null;
       document.getElementById('shareSetup').style.display = 'block';
@@ -607,40 +595,30 @@
     async function runSearch() {
       const q = document.getElementById('searchInput').value.trim();
       if (!q) { searchResultsEl.style.display = 'none'; return; }
-
       const localMatches = spots
         .filter((s) => s.name.toLowerCase().includes(q.toLowerCase()) || (s.notes || '').toLowerCase().includes(q.toLowerCase()))
         .map((s) => ({ name: s.name, sub: `Vero Spot • ${s.category}`, lat: s.lat, lng: s.lng }));
-
       let osmMatches = [];
       try {
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=gh&limit=5&q=${encodeURIComponent(q)}`);
         const data = await res.json();
         osmMatches = data.map((d) => ({ name: d.display_name.split(',')[0], sub: d.display_name, lat: parseFloat(d.lat), lng: parseFloat(d.lon) }));
       } catch (e) {}
-
       const all = [...localMatches, ...osmMatches];
-      searchResultsEl.innerHTML = '';
-      if (all.length === 0) {
-        searchResultsEl.innerHTML = '<div class="search-item">No matches found. Try "+ Add" to pin it!</div>';
-      } else {
-        all.forEach((item) => {
-          const div = document.createElement('div');
-          div.className = 'search-item';
-          div.innerHTML = `<strong>${item.name}</strong><small>${item.sub}</small>`;
-          div.onclick = () => {
-            searchResultsEl.style.display = 'none';
-            drawRouteTo(item.lat, item.lng, item.name);
-          };
-          searchResultsEl.appendChild(div);
-        });
-      }
+      searchResultsEl.innerHTML = all.length ? '' : '<div class="search-item">No matches found. Try "+ Add" to pin it!</div>';
+      all.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'search-item';
+        div.innerHTML = `<strong>${item.name}</strong><small>${item.sub}</small>`;
+        div.onclick = () => { searchResultsEl.style.display = 'none'; drawRouteTo(item.lat, item.lng, item.name); };
+        searchResultsEl.appendChild(div);
+      });
       searchResultsEl.style.display = 'block';
     }
     document.getElementById('searchBtn').onclick = runSearch;
     document.getElementById('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
 
-    // Add Spot & GPS
+    // Add Spot & AI Photo Auto-Fill
     const addModeBtn = document.getElementById('addModeBtn');
     const addBanner = document.getElementById('addBanner');
     addModeBtn.onclick = () => {
@@ -649,7 +627,6 @@
       addModeBtn.classList.toggle('active', addMode);
       addBanner.style.display = addMode ? 'flex' : 'none';
     };
-
     document.getElementById('gpsBtn').onclick = () => {
       map.flyTo({ center: [userLocation.lng, userLocation.lat], zoom: 16.5, pitch: 60, bearing: 0, speed: 1.5 });
     };
@@ -674,27 +651,61 @@
       document.getElementById('coordsDisplay').textContent = `${selectedCoords.lat.toFixed(5)}, ${selectedCoords.lng.toFixed(5)}`;
       document.getElementById('addModal').classList.add('open');
     });
-
     document.getElementById('cancelAddBtn').onclick = () => document.getElementById('addModal').classList.remove('open');
+
+    async function callIrisFunction(payload) {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/iris-guide`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || `HTTP ${res.status} (Check JWT verification is OFF in Supabase)`);
+      return json.reply;
+    }
+
+    document.getElementById('aiSpotPhoto').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 720 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const base64 = canvas.toDataURL('image/jpeg', 0.75);
+          document.getElementById('placeName').value = 'Iris is reading photo...';
+          try {
+            const reply = await callIrisFunction({ imageBase64: base64, gps: userLocation, mode: 'spot-scan' });
+            const cleaned = reply.replace(/```json|```/g, '').trim();
+            const parsed = JSON.parse(cleaned);
+            document.getElementById('placeName').value = parsed.name || '';
+            if (CATEGORIES.includes(parsed.category)) { selectedCategory = parsed.category; renderCategories(); }
+            document.getElementById('landmarkNotes').value = parsed.notes || '';
+          } catch (err) {
+            document.getElementById('placeName').value = '';
+            alert('Iris scan failed: ' + err.message);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
 
     document.getElementById('saveSpotBtn').onclick = async () => {
       const name = document.getElementById('placeName').value.trim();
       if (!name) { alert('Please enter a place name.'); return; }
       const spotPayload = {
-        name,
-        category: selectedCategory,
+        name, category: selectedCategory,
         notes: document.getElementById('landmarkNotes').value.trim() || 'No landmark notes added yet.',
         phone: document.getElementById('placePhone').value.trim(),
-        lat: selectedCoords.lat,
-        lng: selectedCoords.lng
+        lat: selectedCoords.lat, lng: selectedCoords.lng
       };
-
       const { data, error } = await db.from('vero_spots').insert([spotPayload]).select().single();
-      if (error) {
-        alert('Cloud save failed: ' + error.message + '\n\nCheck that you ran the SQL script in Supabase!');
-        return;
-      }
-
+      if (error) { alert('Cloud save failed: ' + error.message); return; }
       renderMarker(data);
       document.getElementById('placeName').value = '';
       document.getElementById('landmarkNotes').value = '';
@@ -712,8 +723,137 @@
       drawRouteTo(currentViewedSpot.lat, currentViewedSpot.lng, currentViewedSpot.name);
     };
     document.getElementById('closeViewBtn').onclick = () => document.getElementById('viewModal').classList.remove('open');
-    document.getElementById('irisBtn').onclick = () => document.getElementById('irisModal').classList.add('open');
-    document.getElementById('closeIrisBtn').onclick = () => document.getElementById('irisModal').classList.remove('open');
+
+    // ========== IRIS LIVE (CAMERA + SPEECH) ==========
+    let cameraStream = null;
+    let autoWatchTimer = null;
+    let isIrisBusy = false;
+    const irisScreen = document.getElementById('irisLiveScreen');
+    const irisVideo = document.getElementById('irisVideo');
+    const irisReplyBox = document.getElementById('irisReplyBox');
+
+    function speakIris(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.02;
+      utter.pitch = 1.05;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function captureCameraFrame() {
+      if (!irisVideo.videoWidth) return null;
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 720 / irisVideo.videoWidth);
+      canvas.width = irisVideo.videoWidth * scale;
+      canvas.height = irisVideo.videoHeight * scale;
+      canvas.getContext('2d').drawImage(irisVideo, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.72);
+    }
+
+    async function askIrisVision(questionText) {
+      if (isIrisBusy) return;
+      isIrisBusy = true;
+      irisReplyBox.textContent = 'Iris is looking at the road...';
+      try {
+        const frame = captureCameraFrame();
+        const nearby = spots
+          .filter((s) => haversineKm(userLocation.lat, userLocation.lng, s.lat, s.lng) < 5)
+          .slice(0, 5);
+        const reply = await callIrisFunction({
+          question: questionText,
+          imageBase64: frame,
+          gps: userLocation,
+          destination: activeDestinationLabel || (trackedFriend ? `Meeting ${trackedFriend.sender_name}` : ''),
+          nearbySpots: nearby
+        });
+        irisReplyBox.textContent = reply;
+        speakIris(reply);
+      } catch (err) {
+        irisReplyBox.textContent = 'Iris error: ' + err.message;
+      } finally {
+        isIrisBusy = false;
+      }
+    }
+
+    document.getElementById('irisBtn').onclick = async () => {
+      irisScreen.classList.add('open');
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        irisVideo.srcObject = cameraStream;
+      } catch (e) {
+        irisReplyBox.textContent = 'Camera unavailable—you can still talk or type to Iris! (' + e.message + ')';
+      }
+      speakIris('Hello, I am Iris. Show me the street and ask where to go.');
+    };
+
+    document.getElementById('closeIrisLiveBtn').onclick = () => {
+      clearInterval(autoWatchTimer);
+      autoWatchTimer = null;
+      document.getElementById('irisAutoBtn').classList.remove('on');
+      document.getElementById('irisAutoBtn').textContent = 'Auto: OFF';
+      if (cameraStream) { cameraStream.getTracks().forEach((t) => t.stop()); cameraStream = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      irisScreen.classList.remove('open');
+    };
+
+    document.getElementById('irisLookBtn').onclick = () => {
+      askIrisVision('Look at what is in front of me right now. Describe key landmarks and guide me clearly.');
+    };
+
+    document.getElementById('irisTextSendBtn').onclick = () => {
+      const input = document.getElementById('irisTextInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      askIrisVision(q);
+    };
+
+    // Voice Speech Recognition
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const irisMicBtn = document.getElementById('irisMicBtn');
+    irisMicBtn.onclick = () => {
+      if (!SpeechRec) {
+        alert('Voice recognition is not supported on this browser—use "Look Now" or type below!');
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      irisMicBtn.classList.add('listening');
+      irisMicBtn.textContent = 'Listening...';
+      rec.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        irisReplyBox.textContent = `You: "${spoken}" — Iris is thinking...`;
+        askIrisVision(spoken);
+      };
+      rec.onerror = (e) => {
+        irisReplyBox.textContent = 'Could not hear clearly (' + e.error + '). Tap Look Now or type below!';
+      };
+      rec.onend = () => {
+        irisMicBtn.classList.remove('listening');
+        irisMicBtn.textContent = '🎙️ Ask Iris';
+      };
+      rec.start();
+    };
+
+    // Auto Watch Mode (every 12s)
+    const irisAutoBtn = document.getElementById('irisAutoBtn');
+    irisAutoBtn.onclick = () => {
+      if (autoWatchTimer) {
+        clearInterval(autoWatchTimer);
+        autoWatchTimer = null;
+        irisAutoBtn.classList.remove('on');
+        irisAutoBtn.textContent = 'Auto: OFF';
+      } else {
+        irisAutoBtn.classList.add('on');
+        irisAutoBtn.textContent = 'Auto: ON';
+        askIrisVision('Auto-guide started. Confirm what you see ahead of me.');
+        autoWatchTimer = setInterval(() => {
+          askIrisVision('Quick live check: what is ahead of me now and am I clear to proceed?');
+        }, 12000);
+      }
+    };
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
