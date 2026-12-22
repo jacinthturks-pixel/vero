@@ -10,29 +10,31 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #050a14; overflow: hidden; color: #fff; }
     #map { width: 100%; height: 100%; }
 
     .user-pulse {
-      width: 20px; height: 20px;
-      background: #00f0ff;
-      border: 3px solid #ffffff;
-      border-radius: 50%;
+      width: 20px; height: 20px; background: #00f0ff;
+      border: 3px solid #ffffff; border-radius: 50%;
       box-shadow: 0 0 18px #00f0ff, 0 0 36px #0088ff;
     }
+    .friend-pulse {
+      width: 22px; height: 22px; background: #ec4899;
+      border: 3px solid #ffffff; border-radius: 50%;
+      box-shadow: 0 0 20px #ec4899, 0 0 40px #db2777;
+    }
     .vero-pin {
-      width: 18px; height: 18px;
-      background: #10b981;
-      border: 2px solid #ffffff;
-      border-radius: 50%;
-      box-shadow: 0 0 14px #10b981;
-      cursor: pointer;
+      width: 18px; height: 18px; background: #10b981;
+      border: 2px solid #ffffff; border-radius: 50%;
+      box-shadow: 0 0 14px #10b981; cursor: pointer;
     }
 
+    /* Top HUD & Search */
     .top-hud {
-      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 10;
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 15;
       pointer-events: none;
     }
     .brand-row {
@@ -40,60 +42,93 @@
       display: flex; justify-content: space-between; align-items: center;
       background: rgba(10, 18, 34, 0.92);
       border: 1px solid rgba(0, 240, 255, 0.45);
-      border-radius: 16px; padding: 12px 16px;
+      border-radius: 16px; padding: 10px 14px;
       backdrop-filter: blur(10px);
     }
-    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 3px; }
-    .brand-sub { color: #00f0ff; font-size: 11px; font-weight: 700; margin-top: 2px; }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 3px; }
+    .brand-sub { color: #00f0ff; font-size: 10px; font-weight: 700; margin-top: 2px; }
     .status-pill {
       display: flex; align-items: center; gap: 6px;
       background: rgba(16, 185, 129, 0.18);
       border: 1px solid #10b981; border-radius: 20px;
-      padding: 5px 10px; font-size: 11px; font-weight: 700; color: #10b981;
+      padding: 4px 10px; font-size: 10px; font-weight: 700; color: #10b981;
     }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
-    .add-banner {
-      display: none; margin-top: 10px;
-      background: rgba(0, 240, 255, 0.95); color: #050a14;
-      padding: 10px; border-radius: 12px; text-align: center;
-      font-weight: 700; font-size: 13px;
+
+    .search-box {
+      pointer-events: auto; margin-top: 8px;
+      display: flex; gap: 6px;
+    }
+    .search-input {
+      flex: 1; background: rgba(10, 18, 34, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: #fff; border-radius: 12px; padding: 10px 12px;
+      font-size: 13px; outline: none;
+    }
+    .search-btn {
+      background: #00f0ff; color: #050a14; border: none;
+      border-radius: 12px; padding: 0 14px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .search-results {
+      pointer-events: auto; margin-top: 6px;
+      background: rgba(11, 19, 36, 0.97);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 12px; max-height: 200px; overflow-y: auto; display: none;
+    }
+    .search-item {
+      padding: 10px 12px; border-bottom: 1px solid #1e293b; cursor: pointer; font-size: 13px;
+    }
+    .search-item small { display: block; color: #00f0ff; font-size: 10px; margin-top: 2px; }
+
+    .banner {
+      pointer-events: auto; display: none; margin-top: 8px;
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700;
+      align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .add-banner { background: rgba(0, 240, 255, 0.95); color: #050a14; justify-content: center; }
+    .track-banner { background: rgba(236, 72, 153, 0.92); color: #fff; }
+    .route-banner { background: rgba(10, 18, 34, 0.94); border: 1px solid #00f0ff; color: #fff; }
+    .mini-btn {
+      background: #fff; color: #050a14; border: none; border-radius: 8px;
+      padding: 5px 9px; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap;
     }
 
+    /* Bottom Bar */
     .bottom-bar {
-      position: fixed; bottom: 22px; left: 14px; right: 14px; z-index: 10;
-      display: flex; justify-content: space-between; align-items: center;
+      position: fixed; bottom: 18px; left: 12px; right: 12px; z-index: 15;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
     .action-btn {
-      background: rgba(10, 18, 34, 0.92);
-      border: 1px solid rgba(0, 240, 255, 0.55);
-      color: #fff; padding: 14px 16px; border-radius: 16px;
-      font-weight: 700; font-size: 13px; cursor: pointer;
+      flex: 1; background: rgba(10, 18, 34, 0.94);
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      color: #fff; padding: 12px 6px; border-radius: 14px;
+      font-weight: 700; font-size: 11px; cursor: pointer; text-align: center; white-space: nowrap;
     }
     .action-btn.active { background: #ef4444; border-color: #ef4444; }
+    .action-btn.sharing { background: #ec4899; border-color: #ec4899; }
     .iris-orb {
-      width: 72px; height: 72px; border-radius: 50%;
-      background: #00f0ff; color: #050a14;
-      border: 3px solid #fff; font-weight: 900; font-size: 15px;
-      letter-spacing: 1.5px; cursor: pointer;
+      width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%;
+      background: #00f0ff; color: #050a14; border: 3px solid #fff;
+      font-weight: 900; font-size: 14px; letter-spacing: 1px; cursor: pointer;
       box-shadow: 0 0 22px rgba(0, 240, 255, 0.85);
     }
 
+    /* Modals */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 30;
       background: rgba(0, 0, 0, 0.78);
-      justify-content: center; align-items: center; padding: 18px;
+      justify-content: center; align-items: center; padding: 16px;
     }
     .modal-overlay.open { display: flex; }
     .modal-card {
       width: 100%; max-width: 420px;
       background: #0b1324; border: 1px solid rgba(0, 240, 255, 0.45);
-      border-radius: 20px; padding: 20px;
-      max-height: 90vh; overflow-y: auto;
+      border-radius: 20px; padding: 20px; max-height: 90vh; overflow-y: auto;
     }
     .modal-title { font-size: 18px; font-weight: 800; margin: 0; }
     .coords-text { color: #00f0ff; font-size: 11px; margin: 4px 0 12px; }
     label { display: block; color: #94a3b8; font-size: 12px; font-weight: 600; margin: 10px 0 6px; }
-    input, textarea {
+    input.field, textarea.field {
       width: 100%; background: #131f38; color: #fff;
       border: 1px solid #1e293b; border-radius: 10px;
       padding: 10px 12px; font-size: 14px; outline: none;
@@ -105,9 +140,11 @@
       padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .cat-chip.active { background: #00f0ff; color: #050a14; border-color: #00f0ff; font-weight: 800; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-    .cancel-btn { background: transparent; border: none; color: #94a3b8; font-weight: 700; padding: 12px 16px; cursor: pointer; }
-    .save-btn { background: #00f0ff; color: #050a14; border: none; border-radius: 12px; font-weight: 800; padding: 12px 20px; cursor: pointer; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .cancel-btn { background: transparent; border: none; color: #94a3b8; font-weight: 700; padding: 10px 14px; cursor: pointer; }
+    .save-btn { background: #00f0ff; color: #050a14; border: none; border-radius: 12px; font-weight: 800; padding: 11px 18px; cursor: pointer; }
+    .wa-btn { background: #22c55e; color: #052e16; border: none; border-radius: 12px; font-weight: 800; padding: 12px 16px; cursor: pointer; width: 100%; margin-top: 10px; font-size: 14px; }
+    .danger-btn { background: #ef4444; color: #fff; border: none; border-radius: 12px; font-weight: 800; padding: 11px 16px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -117,46 +154,62 @@
     <div class="brand-row">
       <div>
         <div class="brand-title">VERO</div>
-        <div class="brand-sub" id="spotsCount">3D NAV • 2 SPOTS SAVED</div>
+        <div class="brand-sub" id="spotsCount">CLOUD SYNC • LOADING...</div>
       </div>
       <div class="status-pill">
         <div class="status-dot"></div>
         <span id="gpsStatus">SEARCHING GPS</span>
       </div>
     </div>
-    <div class="add-banner" id="addBanner">Tap anywhere on the 3D map to drop a new Vero Spot</div>
+
+    <div class="search-box">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search Vero spots or places in Ghana..." />
+      <button class="search-btn" id="searchBtn">Go</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+
+    <div class="banner add-banner" id="addBanner">Tap anywhere on the 3D map to drop a new Vero Spot</div>
+    <div class="banner track-banner" id="trackBanner">
+      <span id="trackText">Tracking friend...</span>
+      <div style="display:flex;gap:6px;">
+        <button class="mini-btn" id="routeFriendBtn">Route</button>
+        <button class="mini-btn" id="exitTrackBtn">✕</button>
+      </div>
+    </div>
+    <div class="banner route-banner" id="routeBanner">
+      <span id="routeText">Route ready</span>
+      <button class="mini-btn" id="clearRouteBtn">Clear ✕</button>
+    </div>
   </div>
 
   <div class="bottom-bar">
-    <button class="action-btn" id="addModeBtn">+ Add Place</button>
+    <button class="action-btn" id="addModeBtn">+ Add</button>
+    <button class="action-btn" id="shareBtn">Share Live</button>
     <button class="iris-orb" id="irisBtn">IRIS</button>
-    <button class="action-btn" id="gpsBtn">⌖ My GPS</button>
+    <button class="action-btn" id="gpsBtn">⌖ GPS</button>
   </div>
 
+  <!-- Add Spot Modal -->
   <div class="modal-overlay" id="addModal">
     <div class="modal-card">
-      <h3 class="modal-title">Add New Vero Spot</h3>
+      <h3 class="modal-title">Add Community Vero Spot</h3>
       <div class="coords-text" id="coordsDisplay"></div>
-
       <label>Place Name *</label>
-      <input type="text" id="placeName" placeholder="e.g., Mama Peace Waakye or Blue Gate House" />
-
+      <input type="text" class="field" id="placeName" placeholder="e.g., Mama Peace Waakye or Blue Gate House" />
       <label>Category</label>
       <div class="cat-row" id="catRow"></div>
-
       <label>Landmark Details (Help people not get lost)</label>
-      <textarea id="landmarkNotes" rows="3" placeholder="e.g., Opposite yellow filling station, 2nd gate left"></textarea>
-
+      <textarea class="field" id="landmarkNotes" rows="3" placeholder="e.g., Opposite yellow filling station, 2nd gate left"></textarea>
       <label>Phone / Contact (Optional)</label>
-      <input type="tel" id="placePhone" placeholder="024 XXX XXXX" />
-
+      <input type="tel" class="field" id="placePhone" placeholder="024 XXX XXXX" />
       <div class="modal-actions">
         <button class="cancel-btn" id="cancelAddBtn">Cancel</button>
-        <button class="save-btn" id="saveSpotBtn">Save to Vero</button>
+        <button class="save-btn" id="saveSpotBtn">Save to Cloud</button>
       </div>
     </div>
   </div>
 
+  <!-- View Spot Modal -->
   <div class="modal-overlay" id="viewModal">
     <div class="modal-card">
       <h3 class="modal-title" id="viewTitle" style="color:#10b981;"></h3>
@@ -164,18 +217,54 @@
       <p id="viewNotes" style="color:#e2e8f0;font-size:14px;line-height:1.5;"></p>
       <p id="viewPhone" style="color:#00f0ff;font-size:14px;font-weight:700;"></p>
       <div class="modal-actions">
-        <button class="save-btn" id="closeViewBtn">Close</button>
+        <button class="cancel-btn" id="closeViewBtn">Close</button>
+        <button class="save-btn" id="routeSpotBtn">Route Here</button>
       </div>
     </div>
   </div>
 
+  <!-- Share Live Modal -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal-card">
+      <h3 class="modal-title" style="color:#ec4899;">Share Live Location</h3>
+      <p style="color:#94a3b8;font-size:13px;line-height:1.5;margin-top:6px;">
+        Send a live link to someone in Winneba, Kasoa, or anywhere so they can watch you move on the 3D map.
+      </p>
+
+      <div id="shareSetup">
+        <label>Your Name *</label>
+        <input type="text" class="field" id="senderNameInput" placeholder="e.g., Kwame" />
+        <div class="modal-actions">
+          <button class="cancel-btn" id="closeShareBtn1">Cancel</button>
+          <button class="save-btn" id="startShareBtn" style="background:#ec4899;color:#fff;">Start Live Share</button>
+        </div>
+      </div>
+
+      <div id="shareActiveBox" style="display:none;">
+        <div style="background:#131f38;border:1px solid #ec4899;border-radius:12px;padding:12px;margin-top:10px;word-break:break-all;">
+          <div style="color:#ec4899;font-size:11px;font-weight:800;">LIVE LINK ACTIVE</div>
+          <div id="shareLinkText" style="color:#fff;font-size:12px;margin-top:4px;"></div>
+        </div>
+        <button class="wa-btn" id="waShareBtn">Send Link on WhatsApp</button>
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button class="danger-btn" id="stopShareBtn">Stop Sharing</button>
+          <button class="save-btn" id="copyLinkBtn">Copy Link</button>
+          <button class="cancel-btn" id="closeShareBtn2">Hide</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Iris Modal -->
   <div class="modal-overlay" id="irisModal">
     <div class="modal-card">
       <h3 class="modal-title" style="color:#00f0ff;">Hello, I’m Iris</h3>
       <p style="color:#e2e8f0;font-size:14px;line-height:1.6;">
-        Vero’s 3D map and local spot saving are live!<br><br>
-        <strong>Phase 2 (Next):</strong> Connect live location sharing so friends in Kasoa &amp; Winneba can track each other.<br><br>
-        <strong>Phase 3:</strong> Connect your live camera &amp; microphone so I can guide you step-by-step.
+        <strong>Phase 2 is LIVE!</strong><br>
+        • Cloud Spots sync across all Vero users.<br>
+        • Share Live lets friends track you from Kasoa to Winneba.<br>
+        • Search &amp; 3D Routes are ready.<br><br>
+        <strong>Phase 3 (Next):</strong> Connect your live camera &amp; voice so I can see the street and talk you through turns!
       </p>
       <div class="modal-actions">
         <button class="save-btn" id="closeIrisBtn">Got it</button>
@@ -184,32 +273,41 @@
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://ycefpdfsypllragdwaek.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_53Nn51s4lgyZx9NI35l9QA_jkf7Nxfj';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const DEFAULT_COORDS = { lng: -0.4244, lat: 5.5345 };
     const CATEGORIES = ['Shop / Business', 'House / Compound', 'Junction / Stop', 'Landmark'];
-    const STORAGE_KEY = 'vero_spots_v1';
-
-    const DEFAULT_SPOTS = [
-      { id: '1', name: 'Kasoa Tollbooth Junction', category: 'Junction / Stop', notes: 'Main highway meeting point toward Winneba.', phone: '', lat: 5.5345, lng: -0.4244 },
-      { id: '2', name: 'Winneba Junction', category: 'Junction / Stop', notes: 'Turnoff into Winneba town / UEW campus.', phone: '', lat: 5.3788, lng: -0.6258 }
+    const FALLBACK_SPOTS = [
+      { id: 'f1', name: 'Kasoa Tollbooth Junction', category: 'Junction / Stop', notes: 'Main highway meeting point toward Winneba.', phone: '', lat: 5.5345, lng: -0.4244 },
+      { id: 'f2', name: 'Winneba Junction', category: 'Junction / Stop', notes: 'Turnoff into Winneba town / UEW campus.', phone: '', lat: 5.3788, lng: -0.6258 }
     ];
 
-    let spots = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_SPOTS;
+    let spots = [];
+    const renderedIds = new Set();
     let userLocation = { ...DEFAULT_COORDS };
     let addMode = false;
     let selectedCoords = null;
     let selectedCategory = CATEGORIES[0];
+    let currentViewedSpot = null;
     let hasFlownToUser = false;
 
-    function updateCount() {
-      document.getElementById('spotsCount').textContent = `3D NAV • ${spots.length} SPOTS SAVED`;
-    }
-    updateCount();
+    // Live Share state
+    let activeShareCode = null;
+    let activeSenderName = localStorage.getItem('vero_sender_name') || '';
+    document.getElementById('senderNameInput').value = activeSenderName;
+
+    // Friend Tracking state
+    let friendMarker = null;
+    let trackedFriend = null;
+    let trackPollTimer = null;
 
     const map = new maplibregl.Map({
       container: 'map',
       style: 'https://tiles.openfreemap.org/styles/dark',
       center: [DEFAULT_COORDS.lng, DEFAULT_COORDS.lat],
-      zoom: 15.2,
+      zoom: 14.8,
       pitch: 58,
       bearing: -15,
       antialias: true
@@ -221,33 +319,59 @@
       .setLngLat([DEFAULT_COORDS.lng, DEFAULT_COORDS.lat])
       .addTo(map);
 
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function updateSpotCount() {
+      document.getElementById('spotsCount').textContent = `CLOUD 3D • ${spots.length} SPOTS`;
+    }
+
     function renderMarker(spot) {
+      const key = String(spot.id || `${spot.name}_${spot.lat}`);
+      if (renderedIds.has(key)) return;
+      renderedIds.add(key);
+      spots.push(spot);
+      updateSpotCount();
+
       const el = document.createElement('div');
       el.className = 'vero-pin';
       el.addEventListener('click', (e) => {
         e.stopPropagation();
+        currentViewedSpot = spot;
         document.getElementById('viewTitle').textContent = spot.name;
         document.getElementById('viewCat').textContent = spot.category;
-        document.getElementById('viewNotes').textContent = 'Landmark: ' + spot.notes;
-        document.getElementById('viewPhone').textContent = spot.phone ? 'Contact: ' + spot.phone : '';
+        document.getElementById('viewNotes').textContent = 'Landmark: ' + (spot.notes || 'None');
+        const phoneEl = document.getElementById('viewPhone');
+        phoneEl.innerHTML = spot.phone ? `Contact: <a href="tel:${spot.phone}" style="color:#00f0ff;">${spot.phone}</a>` : '';
         document.getElementById('viewModal').classList.add('open');
       });
       new maplibregl.Marker({ element: el }).setLngLat([spot.lng, spot.lat]).addTo(map);
     }
 
+    async function loadCloudSpots() {
+      const { data, error } = await db.from('vero_spots').select('*').order('created_at', { ascending: false }).limit(300);
+      if (error) {
+        console.log('Supabase spots read:', error.message);
+        FALLBACK_SPOTS.forEach(renderMarker);
+        return;
+      }
+      if (!data || data.length === 0) {
+        FALLBACK_SPOTS.forEach(renderMarker);
+      } else {
+        data.forEach(renderMarker);
+      }
+    }
+
     map.on('load', () => {
-      // Brighten roads into a glowing sci-fi blue grid
       map.getStyle().layers.forEach((layer) => {
-        if (
-          layer.type === 'line' &&
-          !layer.id.includes('casing') &&
-          (layer.id.includes('highway') || layer.id.includes('road'))
-        ) {
+        if (layer.type === 'line' && !layer.id.includes('casing') && (layer.id.includes('highway') || layer.id.includes('road'))) {
           try {
-            const isMajor =
-              layer.id.includes('motorway') ||
-              layer.id.includes('trunk') ||
-              layer.id.includes('primary');
+            const isMajor = layer.id.includes('motorway') || layer.id.includes('trunk') || layer.id.includes('primary');
             map.setPaintProperty(layer.id, 'line-color', isMajor ? '#00b4d8' : '#254e7a');
           } catch (e) {}
         }
@@ -267,8 +391,43 @@
           'fill-extrusion-opacity': 0.9
         }
       });
-      spots.forEach(renderMarker);
+
+      // Route Layer
+      map.addSource('vero-route', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({
+        id: 'vero-route-glow', type: 'line', source: 'vero-route',
+        paint: { 'line-color': '#00f0ff', 'line-width': 10, 'line-opacity': 0.35, 'line-blur': 4 }
+      });
+      map.addLayer({
+        id: 'vero-route-core', type: 'line', source: 'vero-route',
+        paint: { 'line-color': '#ffffff', 'line-width': 4, 'line-opacity': 0.95 }
+      });
+
+      loadCloudSpots();
+
+      // Realtime new spots
+      db.channel('vero-spots-live')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'vero_spots' }, (payload) => {
+          renderMarker(payload.new);
+        })
+        .subscribe();
+
+      // Check URL for ?track=CODE
+      const trackCode = new URLSearchParams(location.search).get('track');
+      if (trackCode) startTrackingFriend(trackCode.trim().toUpperCase());
     });
+
+    // GPS Watch
+    async function pushLiveLocation() {
+      if (!activeShareCode) return;
+      await db.from('live_shares').upsert({
+        share_code: activeShareCode,
+        sender_name: activeSenderName,
+        lat: userLocation.lat,
+        lng: userLocation.lng,
+        updated_at: new Date().toISOString()
+      });
+    }
 
     if ('geolocation' in navigator) {
       navigator.geolocation.watchPosition(
@@ -276,23 +435,219 @@
           userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           userMarker.setLngLat([userLocation.lng, userLocation.lat]);
           document.getElementById('gpsStatus').textContent = 'GPS LIVE';
-          if (!hasFlownToUser) {
+          if (!hasFlownToUser && !new URLSearchParams(location.search).get('track')) {
             hasFlownToUser = true;
-            map.flyTo({ center: [userLocation.lng, userLocation.lat], zoom: 16.2, pitch: 58, speed: 1.4 });
+            map.flyTo({ center: [userLocation.lng, userLocation.lat], zoom: 16, pitch: 58, speed: 1.4 });
           }
+          pushLiveLocation();
+          updateTrackBanner();
         },
         () => { document.getElementById('gpsStatus').textContent = 'KASOA VIEW'; },
-        { enableHighAccuracy: true, maximumAge: 5000 }
+        { enableHighAccuracy: true, maximumAge: 4000 }
       );
     }
 
+    // Routing (OSRM with clean fallback)
+    async function drawRouteTo(destLat, destLng, label) {
+      if (!map.getSource('vero-route')) return;
+      const url = `https://router.project-osrm.org/route/v1/driving/${userLocation.lng},${userLocation.lat};${destLng},${destLat}?overview=full&geometries=geojson`;
+      let feature;
+      let summaryText = '';
+
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.routes && json.routes[0]) {
+          const r = json.routes[0];
+          feature = { type: 'Feature', geometry: r.geometry };
+          const km = (r.distance / 1000).toFixed(1);
+          const mins = Math.max(1, Math.round(r.duration / 60));
+          summaryText = `${label} • ${km} km (~${mins} min)`;
+        }
+      } catch (e) {}
+
+      if (!feature) {
+        const km = haversineKm(userLocation.lat, userLocation.lng, destLat, destLng).toFixed(1);
+        feature = {
+          type: 'Feature',
+          geometry: { type: 'LineString', coordinates: [[userLocation.lng, userLocation.lat], [destLng, destLat]] }
+        };
+        summaryText = `${label} • ${km} km straight line`;
+      }
+
+      map.getSource('vero-route').setData({ type: 'FeatureCollection', features: [feature] });
+      document.getElementById('routeText').textContent = summaryText;
+      document.getElementById('routeBanner').style.display = 'flex';
+      map.flyTo({ center: [destLng, destLat], zoom: 14.5, pitch: 55 });
+    }
+
+    document.getElementById('clearRouteBtn').onclick = () => {
+      if (map.getSource('vero-route')) {
+        map.getSource('vero-route').setData({ type: 'FeatureCollection', features: [] });
+      }
+      document.getElementById('routeBanner').style.display = 'none';
+    };
+
+    // Friend Tracking (?track=CODE)
+    function updateTrackBanner() {
+      if (!trackedFriend) return;
+      const km = haversineKm(userLocation.lat, userLocation.lng, trackedFriend.lat, trackedFriend.lng);
+      const distText = km < 1 ? `${Math.round(km * 1000)} m away` : `${km.toFixed(1)} km away`;
+      document.getElementById('trackText').textContent = `Tracking ${trackedFriend.sender_name} • ${distText}`;
+    }
+
+    function updateFriendOnMap(row, fly = false) {
+      trackedFriend = row;
+      if (!friendMarker) {
+        const el = document.createElement('div');
+        el.className = 'friend-pulse';
+        friendMarker = new maplibregl.Marker({ element: el }).setLngLat([row.lng, row.lat]).addTo(map);
+      } else {
+        friendMarker.setLngLat([row.lng, row.lat]);
+      }
+      document.getElementById('trackBanner').style.display = 'flex';
+      updateTrackBanner();
+      if (fly) map.flyTo({ center: [row.lng, row.lat], zoom: 15.5, pitch: 58 });
+    }
+
+    async function startTrackingFriend(code) {
+      const { data, error } = await db.from('live_shares').select('*').eq('share_code', code).single();
+      if (error || !data) {
+        alert(`Live share "${code}" not found or has ended.`);
+        return;
+      }
+      updateFriendOnMap(data, true);
+
+      db.channel(`track-${code}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'live_shares', filter: `share_code=eq.${code}` }, (payload) => {
+          if (payload.new) updateFriendOnMap(payload.new, false);
+        })
+        .subscribe();
+
+      trackPollTimer = setInterval(async () => {
+        const { data: latest } = await db.from('live_shares').select('*').eq('share_code', code).single();
+        if (latest) updateFriendOnMap(latest, false);
+      }, 6000);
+    }
+
+    document.getElementById('routeFriendBtn').onclick = () => {
+      if (trackedFriend) drawRouteTo(trackedFriend.lat, trackedFriend.lng, trackedFriend.sender_name);
+    };
+    document.getElementById('exitTrackBtn').onclick = () => {
+      clearInterval(trackPollTimer);
+      if (friendMarker) { friendMarker.remove(); friendMarker = null; }
+      trackedFriend = null;
+      document.getElementById('trackBanner').style.display = 'none';
+      history.replaceState({}, '', location.pathname);
+    };
+
+    // Share Live Modal Controls
+    const shareBtn = document.getElementById('shareBtn');
+    const shareModal = document.getElementById('shareModal');
+    shareBtn.onclick = () => shareModal.classList.add('open');
+    document.getElementById('closeShareBtn1').onclick = () => shareModal.classList.remove('open');
+    document.getElementById('closeShareBtn2').onclick = () => shareModal.classList.remove('open');
+
+    document.getElementById('startShareBtn').onclick = async () => {
+      const name = document.getElementById('senderNameInput').value.trim();
+      if (!name) { alert('Please enter your name.'); return; }
+      activeSenderName = name;
+      localStorage.setItem('vero_sender_name', name);
+      activeShareCode = 'VR' + Math.floor(1000 + Math.random() * 9000);
+
+      const { error } = await db.from('live_shares').upsert({
+        share_code: activeShareCode,
+        sender_name: activeSenderName,
+        lat: userLocation.lat,
+        lng: userLocation.lng,
+        updated_at: new Date().toISOString()
+      });
+
+      if (error) {
+        alert('Error starting live share: ' + error.message + '\n\nMake sure you ran the SQL script in Supabase!');
+        activeShareCode = null;
+        return;
+      }
+
+      const shareUrl = `${location.origin}${location.pathname}?track=${activeShareCode}`;
+      document.getElementById('shareLinkText').textContent = shareUrl;
+      document.getElementById('shareSetup').style.display = 'none';
+      document.getElementById('shareActiveBox').style.display = 'block';
+      shareBtn.textContent = 'Sharing •';
+      shareBtn.classList.add('sharing');
+    };
+
+    document.getElementById('waShareBtn').onclick = () => {
+      const url = document.getElementById('shareLinkText').textContent;
+      const msg = `Track my live location on Vero 3D Map (${activeSenderName}): ${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    document.getElementById('copyLinkBtn').onclick = async () => {
+      const url = document.getElementById('shareLinkText').textContent;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert('Live link copied! Paste it in WhatsApp or SMS.');
+      } catch (e) {
+        prompt('Copy this link:', url);
+      }
+    };
+
+    document.getElementById('stopShareBtn').onclick = () => {
+      activeShareCode = null;
+      document.getElementById('shareSetup').style.display = 'block';
+      document.getElementById('shareActiveBox').style.display = 'none';
+      shareBtn.textContent = 'Share Live';
+      shareBtn.classList.remove('sharing');
+      shareModal.classList.remove('open');
+    };
+
+    // Search
+    const searchResultsEl = document.getElementById('searchResults');
+    async function runSearch() {
+      const q = document.getElementById('searchInput').value.trim();
+      if (!q) { searchResultsEl.style.display = 'none'; return; }
+
+      const localMatches = spots
+        .filter((s) => s.name.toLowerCase().includes(q.toLowerCase()) || (s.notes || '').toLowerCase().includes(q.toLowerCase()))
+        .map((s) => ({ name: s.name, sub: `Vero Spot • ${s.category}`, lat: s.lat, lng: s.lng }));
+
+      let osmMatches = [];
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=gh&limit=5&q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        osmMatches = data.map((d) => ({ name: d.display_name.split(',')[0], sub: d.display_name, lat: parseFloat(d.lat), lng: parseFloat(d.lon) }));
+      } catch (e) {}
+
+      const all = [...localMatches, ...osmMatches];
+      searchResultsEl.innerHTML = '';
+      if (all.length === 0) {
+        searchResultsEl.innerHTML = '<div class="search-item">No matches found. Try "+ Add" to pin it!</div>';
+      } else {
+        all.forEach((item) => {
+          const div = document.createElement('div');
+          div.className = 'search-item';
+          div.innerHTML = `<strong>${item.name}</strong><small>${item.sub}</small>`;
+          div.onclick = () => {
+            searchResultsEl.style.display = 'none';
+            drawRouteTo(item.lat, item.lng, item.name);
+          };
+          searchResultsEl.appendChild(div);
+        });
+      }
+      searchResultsEl.style.display = 'block';
+    }
+    document.getElementById('searchBtn').onclick = runSearch;
+    document.getElementById('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
+
+    // Add Spot & GPS
     const addModeBtn = document.getElementById('addModeBtn');
     const addBanner = document.getElementById('addBanner');
     addModeBtn.onclick = () => {
       addMode = !addMode;
-      addModeBtn.textContent = addMode ? '✕ Cancel' : '+ Add Place';
+      addModeBtn.textContent = addMode ? '✕ Cancel' : '+ Add';
       addModeBtn.classList.toggle('active', addMode);
-      addBanner.style.display = addMode ? 'block' : 'none';
+      addBanner.style.display = addMode ? 'flex' : 'none';
     };
 
     document.getElementById('gpsBtn').onclick = () => {
@@ -313,21 +668,19 @@
     renderCategories();
 
     map.on('click', (e) => {
+      searchResultsEl.style.display = 'none';
       if (!addMode) return;
       selectedCoords = { lat: e.lngLat.lat, lng: e.lngLat.lng };
       document.getElementById('coordsDisplay').textContent = `${selectedCoords.lat.toFixed(5)}, ${selectedCoords.lng.toFixed(5)}`;
       document.getElementById('addModal').classList.add('open');
     });
 
-    document.getElementById('cancelAddBtn').onclick = () => {
-      document.getElementById('addModal').classList.remove('open');
-    };
+    document.getElementById('cancelAddBtn').onclick = () => document.getElementById('addModal').classList.remove('open');
 
-    document.getElementById('saveSpotBtn').onclick = () => {
+    document.getElementById('saveSpotBtn').onclick = async () => {
       const name = document.getElementById('placeName').value.trim();
       if (!name) { alert('Please enter a place name.'); return; }
-      const newSpot = {
-        id: Date.now().toString(),
+      const spotPayload = {
         name,
         category: selectedCategory,
         notes: document.getElementById('landmarkNotes').value.trim() || 'No landmark notes added yet.',
@@ -335,21 +688,29 @@
         lat: selectedCoords.lat,
         lng: selectedCoords.lng
       };
-      spots.push(newSpot);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(spots));
-      renderMarker(newSpot);
-      updateCount();
 
+      const { data, error } = await db.from('vero_spots').insert([spotPayload]).select().single();
+      if (error) {
+        alert('Cloud save failed: ' + error.message + '\n\nCheck that you ran the SQL script in Supabase!');
+        return;
+      }
+
+      renderMarker(data);
       document.getElementById('placeName').value = '';
       document.getElementById('landmarkNotes').value = '';
       document.getElementById('placePhone').value = '';
       document.getElementById('addModal').classList.remove('open');
       addMode = false;
-      addModeBtn.textContent = '+ Add Place';
+      addModeBtn.textContent = '+ Add';
       addModeBtn.classList.remove('active');
       addBanner.style.display = 'none';
     };
 
+    document.getElementById('routeSpotBtn').onclick = () => {
+      if (!currentViewedSpot) return;
+      document.getElementById('viewModal').classList.remove('open');
+      drawRouteTo(currentViewedSpot.lat, currentViewedSpot.lng, currentViewedSpot.name);
+    };
     document.getElementById('closeViewBtn').onclick = () => document.getElementById('viewModal').classList.remove('open');
     document.getElementById('irisBtn').onclick = () => document.getElementById('irisModal').classList.add('open');
     document.getElementById('closeIrisBtn').onclick = () => document.getElementById('irisModal').classList.remove('open');
